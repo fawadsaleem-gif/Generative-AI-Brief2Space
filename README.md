@@ -1,165 +1,274 @@
+<div align="center">
+
 # Brief2Space
+### Generative AI for early-stage architectural programming
 
-**Conversational architectural programming and spatial relationship exploration.**
+**From natural-language design brief to a reviewable space programme and an explorable spatial network.**
 
-Brief2Space is an AI-assisted early-stage design tool. It turns a natural-language architectural brief into a preliminary space programme, lets an architect review and approve the proposed spaces, generates adjacency recommendations, and presents the result in an interactive workspace.
+<p>
+  <a href="https://brief2space.onrender.com/"><img src="https://img.shields.io/badge/LAUNCH%20APP-Brief2Space-2F806D?style=for-the-badge&logo=render&logoColor=white" alt="Launch Brief2Space"></a>
+  <a href="https://github.com/fawadsaleem-gif/Generative-AI-Brief2Space"><img src="https://img.shields.io/badge/SOURCE-GitHub-20232A?style=for-the-badge&logo=github&logoColor=white" alt="GitHub repository"></a>
+</p>
 
-> **Important:** Brief2Space supports early-stage programming only. Areas, room lists and adjacency recommendations are AI-generated design suggestions. They are not verified building-code, accessibility, fire-safety or engineering determinations. An architect must review all outputs.
+<p>
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/AI-Google%20Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white" alt="Google Gemini">
+  <img src="https://img.shields.io/badge/UI-Dash-119DFF?style=flat-square" alt="Dash">
+  <img src="https://img.shields.io/badge/Graph-Dash%20Cytoscape-2F806D?style=flat-square" alt="Dash Cytoscape">
+  <img src="https://img.shields.io/badge/Deploy-Render-46E3B7?style=flat-square&logo=render&logoColor=111" alt="Render">
+  <img src="https://img.shields.io/badge/License-MIT-7C8C9A?style=flat-square" alt="MIT License">
+</p>
 
-## Features
+<br>
 
-- **Architectural conversation:** describe a new project, ask questions about the current project, and request programme changes in natural language.
-- **Draft space programme:** generate spaces with estimated areas, functional zones, status and descriptions.
-- **Architect approval:** review and approve the draft before adjacency planning becomes available.
-- **Adjacency planning:** generate one relationship for each unique pair of approved spaces, with a category and rationale.
-- **Interactive spatial editor:** explore the room network, filter relationship categories, and inspect a selected room's connections.
-- **Programme insights:** review total, internal and external areas, zone distribution and relationship distribution.
-- **Project persistence:** export project JSON and reopen a saved project.
-- **Loading and error handling:** show request status and preserve the existing project when an AI request fails.
+<a href="https://brief2space.onrender.com/">
+  <img src="assets/readme/brief2space-tour.gif" alt="Brief2Space product walkthrough: conversation, programme, spatial editor and insights" width="96%">
+</a>
+
+<sub>Explore the live application · The walkthrough above is an animated sequence of application screenshots.</sub>
+
+</div>
+
+---
+
+## The idea
+
+Architectural briefs usually begin as unstructured descriptions: a building type, users, activities, spaces, and a set of design intentions. Turning that information into a coherent room schedule—and then understanding how those rooms should relate—takes time and repeated iteration.
+
+**Brief2Space is an AI-assisted early-design workspace** that helps an architect move from a written brief to a structured, reviewable spatial programme. It combines Gemini's language understanding with Python validation and interactive visualisation.
+
+> **Design-support tool, not a compliance engine.** Generated room areas and adjacency recommendations are preliminary suggestions. They are not verified building-code, accessibility, fire-safety, structural, or engineering determinations. An architect must review all outputs.
+
+## Explore the workflow
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>01 · Describe</h3>
+      Start a project in the conversational architectural assistant. Explain the building, location, approximate capacity, activities and required spaces in natural language.
+    </td>
+    <td width="50%" valign="top">
+      <h3>02 · Generate</h3>
+      Gemini interprets the brief and proposes a structured draft programme with room names, estimated areas, functional zones and descriptions.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>03 · Review & approve</h3>
+      Inspect the proposed spaces in the Programme workspace. Approval is an explicit architect action—not an automatic model decision.
+    </td>
+    <td width="50%" valign="top">
+      <h3>04 · Explore relationships</h3>
+      Generate adjacency recommendations for unique room pairs. Explore the spatial network and inspect each room's connections and rationales.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>05 · Understand the areas</h3>
+      Review total, internal and external areas, zone distribution and adjacency category counts in the Insights workspace.
+    </td>
+    <td width="50%" valign="top">
+      <h3>06 · Save & continue</h3>
+      Export the project as JSON and reopen a saved project to continue reviewing the design programme.
+    </td>
+  </tr>
+</table>
+
+## Interface highlights
+
+### Conversational architectural assistant
+
+Ask for a new project, request an explanation, or describe a programme modification in everyday language. The application distinguishes questions from changes to the current programme.
+
+### Spatial Editor v2
+
+Explore the generated room network as an interactive graph. Filter relationship categories, change the graph layout, select a room and inspect its room-to-room connections.
+
+<p align="center">
+  <img src="assets/readme/spatial-editor.gif" alt="Brief2Space spatial relationship graph" width="88%">
+</p>
+
+### Programme review and insights
+
+Review room areas and functional zones before approval. After adjacency generation, use the analytics view to understand area distribution and relationship categories.
+
+## How adjacency is represented
+
+Gemini proposes a relationship category and a short architectural rationale for each unique pair of approved spaces. Python checks that the referenced rooms exist and converts the categories into numeric values for the matrix and visualisation.
+
+| Relationship | Encoded value | Interpretation |
+|:--|--:|:--|
+| **Strong** | `3` | A close functional connection is desirable |
+| **Medium** | `2` | Convenient proximity may be useful |
+| **Weak** | `1` | No strong proximity requirement |
+| **Avoid** | `-1` | Direct adjacency may be undesirable |
+
+**These values are categorical encodings, not measured architectural scores or distances.** The model proposes the categories; the numbers simply make them easier to display and process.
+
+## System overview
+
+```mermaid
+flowchart LR
+    A[Architectural brief] --> B[Dash conversation UI]
+    B --> C[Google Gemini]
+    C --> D[Structured programme JSON]
+    D --> E[Pydantic validation]
+    E --> F[Architect review & approval]
+    F --> G[Gemini adjacency proposals]
+    G --> H[Python reference validation]
+    H --> I[Spatial Editor graph]
+    H --> J[Area & relationship insights]
+    I --> K[Project JSON export]
+    J --> K
+```
+
+**Separation of responsibilities**
+
+- **Gemini:** interprets natural language and proposes structured room and adjacency information.
+- **Pydantic:** validates data shape, field types and allowed categories.
+- **Python:** checks room references, derives area totals and prepares graph/analytics data.
+- **Dash + Cytoscape + Plotly:** provide the interactive workspace and visual outputs.
+- **Architect:** reviews the proposals and decides what belongs in the project.
 
 ## Technology
 
-- Python 3.11
-- Dash and Dash Cytoscape
-- Plotly
-- Google Gemini API (`google-genai`)
-- Pydantic
-- Pandas
-- Gunicorn (production server)
+| Layer | Tools |
+|:--|:--|
+| Language | Python 3.11 |
+| AI model | Google Gemini API (`google-genai`) |
+| Application UI | Dash |
+| Interactive network | Dash Cytoscape |
+| Charts | Plotly |
+| Data validation | Pydantic |
+| Data handling | Pandas |
+| Production server | Gunicorn |
+| Deployment | Render Blueprint |
+
+## Run locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/fawadsaleem-gif/Generative-AI-Brief2Space.git
+cd Generative-AI-Brief2Space
+```
+
+### 2. Create and activate an environment
+
+Python **3.11** is used by the Render Blueprint.
+
+```powershell
+conda create -n brief2space python=3.11 -y
+conda activate brief2space
+```
+
+### 3. Install dependencies
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### 4. Configure Gemini
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Add your own key to `.env`:
+
+```dotenv
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Keep `.env` private. Never commit API keys, paste them into public issues, or include them in screenshots.
+
+### 5. Start the application
+
+```powershell
+python app.py
+```
+
+Open **http://127.0.0.1:8050** in your browser.
+
+## Deploy on Render
+
+The repository includes a `render.yaml` Blueprint. Connect the GitHub repository through **Render → New → Blueprint**, select the `main` branch, and review the service configuration.
+
+The Blueprint configures:
+
+- Python runtime `3.11.11`
+- Build: `pip install -r requirements.txt`
+- Start: `gunicorn app:server --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`
+- Model: `gemini-3.5-flash-lite`
+- Secret environment variable: `GEMINI_API_KEY` (must be supplied in Render)
+
+Live application: **[brief2space.onrender.com](https://brief2space.onrender.com/)**
 
 ## Project structure
 
 ```text
-Brief2Space/
-├── app.py
-├── requirements.txt
-├── render.yaml
-├── .python-version
-├── .env.example
-├── .gitignore
-├── README.md
+Generative-AI-Brief2Space/
+├── app.py                       # Dash application and callbacks
+├── requirements.txt             # Python dependencies
+├── render.yaml                  # Render deployment Blueprint
+├── .python-version              # Runtime version
+├── .env.example                 # Environment variable template
 ├── assets/
-│   └── style.css
-├── data/
-│   └── test_briefs.json
-├── notebooks/
-├── outputs/
+│   ├── style.css                # Application styling
+│   └── readme/                  # README walkthrough GIFs
+├── data/                        # Example architectural briefs
+├── notebooks/                   # Learning and experiment notes
+├── outputs/                     # Local project exports/state
 ├── src/
-│   ├── conversation_engine.py
-│   ├── gemini_client.py
-│   ├── space_programmer.py
-│   ├── adjacency.py
-│   ├── adjacency_generator.py
+│   ├── conversation_engine.py   # Conversational project workflow
+│   ├── gemini_client.py         # Gemini API connection
+│   ├── space_programmer.py      # Space programme data models
+│   ├── adjacency_generator.py   # AI adjacency generation
+│   ├── adjacency.py             # Relationship matrix logic
 │   ├── architectural_validator.py
-│   └── bubble_diagram.py
-└── tests/
+│   ├── bubble_diagram.py
+│   ├── classifier.py
+│   ├── brief_parser.py
+│   ├── report_generator.py
+│   └── validator.py
+└── tests/                       # Automated tests
 ```
 
-## Run locally (Windows PowerShell)
+## Validation
 
-1. Open the project folder in VS Code.
-2. Create/activate a Python 3.11 environment. For the existing Conda environment:
-
-   ```powershell
-   conda activate openai-course
-   ```
-
-3. Install dependencies:
-
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
-
-4. Create your local environment file:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-5. Open `.env` and add your Gemini API key:
-
-   ```env
-   GEMINI_API_KEY=your_actual_gemini_api_key
-   GEMINI_MODEL=gemini-3.5-flash-lite
-   ```
-
-6. Start the app:
-
-   ```powershell
-   python app.py
-   ```
-
-7. Open <http://127.0.0.1:8050> in your browser.
-
-Never commit `.env` or expose the Gemini API key in source code, screenshots, notebooks or GitHub.
-
-## Deploy to Render
-
-This repository includes a `render.yaml` Blueprint configuration.
-
-1. Push the project files to a GitHub repository (the contents of this folder should be at the repository root).
-2. In Render, choose **New → Blueprint** and connect the GitHub repository.
-3. Review the service named `brief2space` and deploy it.
-4. In the Render service's **Environment** settings, add `GEMINI_API_KEY` with your Gemini API key. The Blueprint marks it as a secret that must be supplied in Render; do not put the key in `render.yaml`.
-5. Deploy/redeploy and open the Render-provided URL.
-
-Render uses the production command:
-
-```bash
-gunicorn app:server --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
-```
-
-If you already have a Render service, you can instead connect it to this GitHub repository and set the same build command, start command and environment variables in its settings. Keep the Render service's Python version aligned with `.python-version` / `render.yaml`.
-
-## How the workflow works
-
-1. Describe the building/project brief in **AI Conversation**.
-2. Brief2Space creates a **draft** space programme.
-3. Review the proposed rooms in **Programme**. Approval is an explicit architect action.
-4. After approval, the app requests adjacency recommendations for every unique room pair.
-5. Explore connections in **Spatial Editor** and inspect room-specific explanations.
-6. Review area and relationship summaries in **Insights**.
-7. Export the project JSON or reopen a previously saved project.
-
-## Adjacency categories
-
-The numeric matrix encoding is a display/computation convention, not a measured architectural score:
-
-| Category | Encoded value |
-|---|---:|
-| Avoid | -1 |
-| Weak | 1 |
-| Medium | 2 |
-| Strong | 3 |
-
-The Gemini model proposes the categories and reasons. Python validates the room references and creates the symmetric matrix. The numeric values simply encode the categories for visualisation and downstream calculations.
-
-## Project-state rules
-
-- A question about the current project should not change its programme.
-- A requested programme modification creates a new draft and invalidates the previous approval and adjacency output, which must be reviewed again.
-- Approval belongs to the architect, not the model.
-- If generation fails, the current project should remain unchanged.
-- Internal area excludes spaces classified as `External`; total programme area includes them.
-
-## Testing and verification
-
-Run syntax compilation:
+Run syntax compilation and the automated test suite:
 
 ```powershell
 python -m compileall app.py src
-```
-
-Run automated tests:
-
-```powershell
 pytest -q
 ```
 
-Then perform a local end-to-end check using a valid Gemini API key: create a project, review and approve its programme, generate adjacencies, inspect the spatial editor, switch to Insights, export JSON, and reopen the saved project.
+For an end-to-end check, use a valid Gemini API key and verify the full workflow: create a project, review and approve its programme, generate adjacencies, inspect the spatial editor, open Insights, export JSON and reopen the saved project.
 
-**Deployment note:** automated tests and live Gemini/browser behaviour should be verified in the target environment before presenting the hosted app as production-tested. Gemini availability and free-tier limits can affect request completion.
+Gemini availability and API quotas can affect request completion. A successful local test does not guarantee uninterrupted third-party API availability.
+
+## Current limitations
+
+- Generated areas and adjacency recommendations require professional review.
+- The relationship weights encode categories; they are not optimisation scores, distances or calibrated performance metrics.
+- Results depend on the quality and completeness of the user brief and the model response.
+- Gemini service availability and rate limits may temporarily interrupt generation.
+- The application is intended for preliminary programming and exploration, not detailed design or regulatory approval.
+
+## Contributing
+
+Issues and suggestions are welcome. When reporting a problem, include the affected workflow step and a redacted error message. **Never include API keys, private project data or other secrets.**
 
 ## License
 
-Add a license before allowing reuse or redistribution. Until one is selected, all rights remain with the project author(s).
+This project is distributed under the **MIT License**. See [`LICENSE`](LICENSE).
+
+---
+
+<div align="center">
+  <strong>Brief2Space</strong><br>
+  <sub>Turning architectural briefs into structured spatial thinking.</sub><br><br>
+  <a href="https://brief2space.onrender.com/">Launch app</a> ·
+  <a href="https://github.com/fawadsaleem-gif/Generative-AI-Brief2Space">View source</a>
+</div>
