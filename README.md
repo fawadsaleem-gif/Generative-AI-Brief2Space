@@ -65,22 +65,6 @@ The adjacency matrix expresses the recommended relationship between every pair o
   <img src="assets/readme/adjacency-matrix-explainer.gif" alt="Animated adjacency matrix highlighting each room's relationships" width="900">
 </p>
 
-### Example relationship matrix
-
-The example below uses seven spaces from a community library scenario. Each cell represents the recommendation for the row space in relation to the column space.
-
-<p align="center">
-  <img src="assets/readme/adjacency-matrix-example.png" alt="Seven-space adjacency relationship matrix" width="900">
-</p>
-
-| Relationship | Numeric encoding | Interpretation |
-|---|---:|---|
-| Strong | `3` | Close or direct connection is desirable. |
-| Medium | `2` | Convenient proximity may be useful. |
-| Weak | `1` | No strong proximity requirement. |
-| Avoid | `-1` | Direct adjacency may be undesirable. |
-| Same space | `—` | Diagonal cells represent a space compared with itself. |
-
 The values are categorical encodings of the model's relationship labels. They are **not measured distances, probabilities or optimisation scores**. They make the relationships easier to display, filter and analyse.
 
 ### Spatial editor
